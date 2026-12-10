@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Whack-A-Rasuah! • AMAR MIIT</title>
+  <style>
+    :root {
+      --bg: #F5F5F7;
+      --card: rgba(255, 255, 255, 0.92);
+      --text: #1D1D1F;
+      --subtext: #6E6E73;
+      --blue: #007AFF;
+      --blue-dark: #0062CC;
+      --red: #FF3B30;
+      --green: #34C759;
+      --border: rgba(0, 0, 0, 0.08);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      height: 100%;
+      max-width: 540px;
+      max-height: 920px;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 14px 16px;
+    }
+
+    @media (min-width: 600px) {
+      .app-shell {
+        height: 94%;
+        border-radius: 32px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        padding: 20px 24px;
+      }
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      justify-content: space-between;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+      background: #E5E5EA;
+    }
+
+    .hero-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin: auto 0;
+    }
+
+    .app-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #007AFF, #0051D5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(0, 122, 255, 0.28);
+    }
+
+    .badge-club {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--blue);
+      background: rgba(0, 122, 255, 0.1);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--subtext);
+      line-height: 1.45;
+      max-width: 340px;
+    }
+
+    .mini-rules {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .rule-box {
+      border-radius: 14px;
+      padding: 10px;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    .rule-box.hit {
+      background: rgba(255, 59, 48, 0.08);
+      border: 1px solid rgba(255, 59, 48, 0.2);
+    }
+
+    .rule-box.avoid {
+      background: rgba(52, 199, 89, 0.1);
+      border: 1px solid rgba(52, 199, 89, 0.25);
+    }
+
+    .rule-title {
+      font-weight: 700;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .rule-box.hit .rule-title { color: var(--red); }
+    .rule-box.avoid .rule-title { color: #248A3D; }
+
+    .form-area {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .input-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--subtext);
+      padding: 0 4px;
+    }
+
+    .req-tag {
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      text-align: center;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      user-select: text;
+    }
+
+    .name-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.14);
+    }
+
+    .name-input.shake {
+      animation: shake 0.35s ease;
+      border-color: var(--red);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      border-radius: 16px;
+      border: none;
+      background: var(--blue);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 6px 16px rgba(0, 122, 255, 0.25);
+    }
+
+    .btn-primary:disabled {
+      background: #D1D1D6;
+      color: #8E8E93;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-primary:not(:disabled):active {
+      transform: scale(0.98);
+      background: var(--blue-dark);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.75);
+      color: var(--subtext);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:active {
+      background: #E5E5EA;
+    }
+
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      margin-bottom: 8px;
+    }
+
+    .player-tag {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--card);
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      max-width: 180px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+      margin-bottom: 10px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--subtext);
+      text-transform: uppercase;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .stat-val.urgent {
+      color: var(--red);
+      animation: pulse 0.6s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .speed-banner {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--red);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin: 0 auto 8px auto;
+      display: none;
+      letter-spacing: 0.5px;
+    }
+
+    .speed-banner.show {
+      display: inline-block;
+    }
+
+    .grid-arena {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .hole {
+      background: #E9E9EE;
+      border-radius: 22px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .hole::after {
+      content: "";
+      width: 54%;
+      height: 16%;
+      background: rgba(0, 0, 0, 0.08);
+      border-radius: 50%;
+      position: absolute;
+      bottom: 14%;
+      z-index: 1;
+    }
+
+    .mole {
+      position: absolute;
+      inset: 4px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px;
+      text-align: center;
+      z-index: 2;
+      transform: translateY(105%);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .hole.up .mole {
+      transform: translateY(0%);
+      pointer-events: auto;
+    }
+
+    .mole.bad {
+      background: linear-gradient(160deg, #FF453A, #D70015);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(255, 59, 48, 0.3);
+    }
+
+    .mole.good {
+      background: linear-gradient(160deg, #32D74B, #248A3D);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(52, 199, 89, 0.3);
+    }
+
+    .mole-tag {
+      font-size: 9px;
+      font-weight: 800;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 2px 6px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+    }
+
+    .mole-emoji {
+      font-size: clamp(26px, 5.5vh, 38px);
+      line-height: 1;
+    }
+
+    .mole-name {
+      font-size: clamp(10px, 1.6vh, 12px);
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .float-score {
+      position: absolute;
+      z-index: 5;
+      font-size: 18px;
+      font-weight: 900;
+      pointer-events: none;
+      animation: floatUp 0.55s ease forwards;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-34px) scale(1.15); }
+    }
+
+    .flash-red {
+      animation: screenFlash 0.28s ease;
+    }
+
+    @keyframes screenFlash {
+      0% { background-color: rgba(255, 59, 48, 0.25); }
+      100% { background-color: var(--bg); }
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(29, 29, 31, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+
+    .overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 26px;
+      padding: 22px 20px;
+      width: 100%;
+      max-width: 400px;
+      max-height: 86%;
+      overflow-y: auto;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-card h2 {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .modal-list {
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-item {
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 14px;
+    }
+
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      background: var(--bg);
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .lb-row.top1 { background: rgba(255, 204, 0, 0.2); }
+    .lb-row.top2 { background: rgba(142, 142, 147, 0.16); }
+    .lb-row.top3 { background: rgba(255, 149, 0, 0.16); }
+
+    .countdown-num {
+      font-size: 76px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      animation: popCount 0.8s ease infinite;
+    }
+
+    @keyframes popCount {
+      0% { transform: scale(0.7); opacity: 0.4; }
+      50% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .afa-badge {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1D1D1F, #3A3A3C);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin: 4px auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+
+    <!-- HALAMAN UTAMA -->
+    <div class="screen active" id="startScreen">
+      <div class="top-bar">
+        <button class="pill-btn" onclick="openModal('recordsModal')">🏆 Rekod</button>
+        <button class="pill-btn" id="soundToggleHome" onclick="toggleSound()">🔊 Bunyi: Hidup</button>
+        <button class="pill-btn" onclick="openModal('howModal')">❓ Cara</button>
+        <button class="pill-btn" onclick="openModal('creditModal')">ℹ️ Kredit</button>
+      </div>
+
+      <div class="hero-card">
+        <div class="app-icon">🛡️</div>
+        <span class="badge-club">AMAR • UniKL MIIT</span>
+        <h1>Whack-A-Rasuah!</h1>
+        <p class="subtitle">Tumpaskan gejala rasuah dalam masa <strong>45 saat</strong> &amp; pertahankan integriti kampus!</p>
+
+        <div class="mini-rules">
+          <div class="rule-box hit">
+            <span class="rule-title">🔨 PUKUL (+10)</span>
+            Duit Kopi, Salah Kuasa, Pecah Amanah, Kabel, Tiru
+          </div>
+          <div class="rule-box avoid">
+            <span class="rule-title">✋ ELAK (-20)</span>
+            Pegawai SPRM, Pelapor, Simbol Integriti
+          </div>
+        </div>
+      </div>
+
+      <div class="form-area">
+        <div class="input-label-row">
+          <span>NAMA PEMAIN / PANGGILAN</span>
+          <span class="req-tag">WAJIB *</span>
+        </div>
+        <input
+          type="text"
+          id="playerNameInput"
+          class="name-input"
+          placeholder="Taip nama anda di sini..."
+          maxlength="20"
+          autocomplete="off"
+        />
+        <button class="btn-primary" id="startBtn" disabled onclick="startGame()">
+          🔒 Isi Nama Untuk Mula
+        </button>
+        <button class="btn-secondary" onclick="exitApp()">
+          Keluar Permainan
+        </button>
+      </div>
+    </div>
+
+    <!-- HALAMAN PERMAINAN -->
+    <div class="screen" id="gameScreen">
+      <div class="game-header">
+        <div class="player-tag" id="hudPlayerName">👤 Pemain</div>
+        <button class="pill-btn" onclick="pauseGame()">⏸️ Jeda</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Skor</div>
+          <div class="stat-val" id="scoreVal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Masa</div>
+          <div class="stat-val" id="timeVal">45s</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Kombo</div>
+          <div class="stat-val" id="comboVal">x1</div>
+        </div>
+      </div>
+
+      <div class="speed-banner" id="speedBanner">⚡ MOD LAJU AKTIF!</div>
+
+      <div class="grid-arena" id="gridArena"></div>
+    </div>
+
+    <!-- HALAMAN TAMAT PERMAINAN -->
+    <div class="screen" id="endScreen">
+      <div class="top-bar">
+        <span class="badge-club">Keputusan Rasmi</span>
+        <button class="pill-btn" onclick="openModal('recordsModal')">🏆 10 Teratas</button>
+      </div>
+
+      <div class="hero-card">
+        <div class="app-icon" id="endEmoji">🏅</div>
+        <h1 id="endRankTitle">Wira Integriti!</h1>
+        <p class="subtitle" id="endPlayerLabel">Tahniah, Pemain!</p>
+        <div style="font-size: 40px; font-weight: 900; color: var(--blue); margin: 4px 0;" id="finalScoreDisplay">0</div>
+        <p class="subtitle" id="endFeedback">Anda berjaya menumpaskan gejala rasuah dengan cemerlang.</p>
+      </div>
+
+      <div class="form-area">
+        <button class="btn-primary" onclick="playAgainSamePlayer()">🔄 Main Semula</button>
+        <button class="btn-secondary" onclick="nextPlayer()">👤 Pemain Seterusnya</button>
+      </div>
+    </div>
+
+    <!-- HALAMAN KELUAR (SANDARAN JIKA PELAYAR SEKAT TUTUP TERUS) -->
+    <div class="screen" id="exitScreen">
+      <div class="hero-card" style="margin: auto;">
+        <div class="app-icon">🤝</div>
+        <span class="badge-club">AMAR • UniKL MIIT</span>
+        <h1>Terima Kasih!</h1>
+        <p class="subtitle">Terima kasih kerana singgah ke reruai <strong>Kelab Mahasiswa Anti Rasuah (AMAR)</strong>. Anda boleh tekan butang <em>Home</em> pada telefon untuk keluar atau tekan butang di bawah untuk bermain semula.</p>
+      </div>
+      <div class="form-area">
+        <button class="btn-primary" onclick="switchScreen('startScreen')">Kembali ke Menu Utama</button>
+      </div>
+    </div>
+
+    <!-- OVERLAY JEDA -->
+    <div class="overlay" id="pauseOverlay">
+      <div class="modal-card">
+        <h2>⏸️ Permainan Dijeda</h2>
+        <p class="subtitle" style="margin: 0 auto;">Masa dihentikan sementara.</p>
+        <button class="btn-primary" onclick="resumeWithCountdown()">▶️ Teruskan Bermain</button>
+        <button class="btn-secondary" id="soundTogglePause" onclick="toggleSound()">🔊 Bunyi: Hidup</button>
+        <button class="btn-secondary" onclick="openModal('howModal')">❓ Cara Bermain</button>
+        <button class="btn-secondary" style="color: var(--red);" onclick="quitToMenu()">🚪 Keluar ke Menu Utama</button>
+      </div>
+    </div>
+
+    <!-- OVERLAY KIRAAN 3 SAAT -->
+    <div class="overlay" id="countdownOverlay">
+      <div style="text-align: center;">
+        <div class="countdown-num" id="countdownText">3</div>
+        <p style="color: #fff; font-weight: 700; margin-top: 8px;">Bersedia...</p>
+      </div>
+    </div>
+
+    <!-- MODAL REKOD -->
+    <div class="overlay" id="recordsModal">
+      <div class="modal-card">
+        <h2>🏆 Papan Pendahulu</h2>
+        <div class="modal-list" id="leaderboardList"></div>
+        <button class="btn-primary" onclick="closeModal('recordsModal')">Tutup</button>
+        <button class="btn-secondary" style="color: var(--red); font-size: 12px;" onclick="resetLeaderboard()">Padam Rekod (AJK Sahaja)</button>
+      </div>
+    </div>
+
+    <!-- MODAL CARA BERMAIN -->
+    <div class="overlay" id="howModal">
+      <div class="modal-card">
+        <h2>❓ Cara Bermain</h2>
+        <div class="modal-list">
+          <div class="modal-item">
+            <strong>1. Masukkan Nama:</strong> Wajib isi nama panggilan sebelum mula untuk rekod papan markah.
+          </div>
+          <div class="modal-item">
+            <strong>2. Pukul Gejala Rasuah (+10 Mata):</strong> Ketuk <em>Duit Kopi, Salah Kuasa, Pecah Amanah, Kabel,</em> dan <em>Tiru</em>. Ketukan berturut-turut memberi bonus kombo!
+          </div>
+          <div class="modal-item">
+            <strong>3. Jangan Pukul Integriti (-20 Mata):</strong> Elakkan mengetuk <em>Pegawai SPRM, Pelapor,</em> dan <em>Simbol Integriti</em>.
+          </div>
+          <div class="modal-item">
+            <strong>4. Mod Laju (15 Saat Terakhir):</strong> Sasaran muncul lebih pantas pada penghujung masa!
+          </div>
+        </div>
+        <button class="btn-primary" onclick="closeModal('howModal')">Faham</button>
+      </div>
+    </div>
+
+    <!-- MODAL KREDIT -->
+    <div class="overlay" id="creditModal">
+      <div class="modal-card">
+        <h2>ℹ️ Kredit Pembangun</h2>
+        <div class="afa-badge">AFA</div>
+        <p style="font-size: 15px; font-weight: 700;">Direka oleh Aqil Fahmi &amp; Afiq</p>
+        <p class="subtitle" style="margin: 0 auto;">
+          Dibangunkan khas untuk <strong>Kelab Mahasiswa Anti Rasuah (AMAR)</strong>, Universiti Kuala Lumpur Malaysian Institute of Information Technology (UniKL MIIT).
+        </p>
+        <button class="btn-primary" onclick="closeModal('creditModal')">Tutup</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const BAD_TARGETS = [
+      { emoji: "✉️", name: "Duit Kopi" },
+      { emoji: "👑", name: "Salah Kuasa" },
+      { emoji: "💰", name: "Pecah Amanah" },
+      { emoji: "🤝", name: "Kabel" },
+      { emoji: "📝", name: "Tiru & Plagiat" }
+    ];
+
+    const GOOD_TARGETS = [
+      { emoji: "🛡️", name: "Pegawai SPRM" },
+      { emoji: "📢", name: "Pelapor" },
+      { emoji: "⚖️", name: "Integriti" }
+    ];
+
+    let playerName = "";
+    let score = 0;
+    let timeLeft = 45;
+    let combo = 1;
+    let isPlaying = false;
+    let isPaused = false;
+    let soundOn = true;
+    let gameTimer = null;
+    let spawnTimer = null;
+    let memoryLeaderboard = [];
+
+    const nameInput = document.getElementById("playerNameInput");
+    const startBtn = document.getElementById("startBtn");
+    const gridArena = document.getElementById("gridArena");
+
+    for (let i = 0; i < 9; i++) {
+      const hole = document.createElement("div");
+      hole.className = "hole";
+      hole.dataset.index = i;
+      hole.innerHTML = `<div class="mole" id="mole-${i}"></div>`;
+      hole.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        whackHole(i);
+      });
+      gridArena.appendChild(hole);
+    }
+
+    function validateName() {
+      const val = nameInput.value.trim();
+      if (val.length >= 1) {
+        startBtn.disabled = false;
+        startBtn.textContent = "▶️ Mula Permainan";
+      } else {
+        startBtn.disabled = true;
+        startBtn.textContent = "🔒 Isi Nama Untuk Mula";
+      }
+    }
+
+    ["input", "keyup", "change", "compositionend"].forEach(evt => {
+      nameInput.addEventListener(evt, validateName);
+    });
+
+    nameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        if (nameInput.value.trim().length >= 1) {
+          startGame();
+        } else {
+          nameInput.classList.remove("shake");
+          void nameInput.offsetWidth;
+          nameInput.classList.add("shake");
+        }
+      }
+    });
+
+    let audioCtx = null;
+    function playTone(type) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+
+        if (type === "hit") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.1);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (type === "bad") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.linearRampToValueAtTime(95, now + 0.22);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else if (type === "tick") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(660, now);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      const label = soundOn ? "🔊 Bunyi: Hidup" : "🔇 Bunyi: Mati";
+      document.getElementById("soundToggleHome").textContent = label;
+      document.getElementById("soundTogglePause").textContent = label;
+    }
+
+    function switchScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function openModal(id) {
+      if (id === "recordsModal") renderLeaderboard();
+      document.getElementById(id).classList.add("active");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("active");
+    }
+
+    // Cuba tutup aplikasi APK/tetingkap; jika disekat browser, papar skrin Terima Kasih
+    function exitApp() {
+      try {
+        if (window.Android && typeof window.Android.closeApp === "function") {
+          window.Android.closeApp();
+          return;
+        }
+        window.close();
+      } catch (e) {}
+      switchScreen("exitScreen");
+    }
+
+    function startGame() {
+      const cleaned = nameInput.value.trim();
+      if (!cleaned) {
+        nameInput.classList.add("shake");
+        return;
+      }
+      playerName = cleaned;
+      score = 0;
+      timeLeft = 45;
+      combo = 1;
+      isPlaying = true;
+      isPaused = false;
+
+      document.getElementById("hudPlayerName").textContent = "👤 " + playerName;
+      updateHUD();
+      clearAllHoles();
+      switchScreen("gameScreen");
+      startLoops();
+    }
+
+    function startLoops() {
+      clearInterval(gameTimer);
+      clearTimeout(spawnTimer);
+
+      gameTimer = setInterval(() => {
+        if (!isPlaying || isPaused) return;
+        timeLeft--;
+        updateHUD();
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+
+      scheduleNextMole();
+    }
+
+    function scheduleNextMole() {
+      if (!isPlaying || isPaused) return;
+      const isFast = timeLeft <= 15;
+      const delay = isFast ? Math.random() * 260 + 280 : Math.random() * 420 + 450;
+
+      spawnTimer = setTimeout(() => {
+        if (!isPlaying || isPaused) return;
+        popRandomMole(isFast);
+        scheduleNextMole();
+      }, delay);
+    }
+
+    function popRandomMole(isFast) {
+      const holes = document.querySelectorAll(".hole");
+      const available = [];
+      holes.forEach((h, idx) => {
+        if (!h.classList.contains("up")) available.push(idx);
+      });
+      if (available.length === 0) return;
+
+      const idx = available[Math.floor(Math.random() * available.length)];
+      const hole = holes[idx];
+      const mole = document.getElementById(`mole-${idx}`);
+
+      const isBad = Math.random() < 0.72;
+      const item = isBad
+        ? BAD_TARGETS[Math.floor(Math.random() * BAD_TARGETS.length)]
+        : GOOD_TARGETS[Math.floor(Math.random() * GOOD_TARGETS.length)];
+
+      mole.className = "mole " + (isBad ? "bad" : "good");
+      mole.innerHTML = `
+        <span class="mole-tag">${isBad ? "RASUAH" : "INTEGRITI"}</span>
+        <span class="mole-emoji">${item.emoji}</span>
+        <span class="mole-name">${item.name}</span>
+      `;
+      hole.dataset.type = isBad ? "bad" : "good";
+      hole.dataset.hit = "false";
+      hole.classList.add("up");
+
+      const stayTime = isFast ? 680 : 950;
+      setTimeout(() => {
+        if (!isPaused) {
+          hole.classList.remove("up");
+        }
+      }, stayTime);
+    }
+
+    function whackHole(idx) {
+      if (!isPlaying || isPaused) return;
+      const holes = document.querySelectorAll(".hole");
+      const hole = holes[idx];
+      if (!hole.classList.contains("up") || hole.dataset.hit === "true") return;
+
+      hole.dataset.hit = "true";
+      hole.classList.remove("up");
+
+      const type = hole.dataset.type;
+      if (type === "bad") {
+        const bonus = combo >= 3 ? 5 : 0;
+        const gained = 10 + bonus;
+        score += gained;
+        combo++;
+        playTone("hit");
+        showFloatingText(hole, `+${gained}`, "#248A3D");
+      } else {
+        score = Math.max(0, score - 20);
+        combo = 1;
+        playTone("bad");
+        showFloatingText(hole, "-20!", "#FF3B30");
+        const shell = document.getElementById("appShell");
+        shell.classList.remove("flash-red");
+        void shell.offsetWidth;
+        shell.classList.add("flash-red");
+      }
+      updateHUD();
+    }
+
+    function showFloatingText(hole, text, color) {
+      const el = document.createElement("div");
+      el.className = "float-score";
+      el.textContent = text;
+      el.style.color = color;
+      hole.appendChild(el);
+      setTimeout(() => el.remove(), 550);
+    }
+
+    function updateHUD() {
+      document.getElementById("scoreVal").textContent = score;
+      const timeEl = document.getElementById("timeVal");
+      timeEl.textContent = timeLeft + "s";
+      const speedBanner = document.getElementById("speedBanner");
+
+      if (timeLeft <= 15 && timeLeft > 0) {
+        timeEl.classList.add("urgent");
+        speedBanner.classList.add("show");
+      } else {
+        timeEl.classList.remove("urgent");
+        speedBanner.classList.remove("show");
+      }
+
+      document.getElementById("comboVal").textContent = "x" + combo;
+    }
+
+    function clearAllHoles() {
+      document.querySelectorAll(".hole").forEach(h => {
+        h.classList.remove("up");
+        h.dataset.hit = "false";
+      });
+    }
+
+    function pauseGame() {
+      if (!isPlaying) return;
+      isPaused = true;
+      clearInterval(gameTimer);
+      clearTimeout(spawnTimer);
+      document.getElementById("pauseOverlay").classList.add("active");
+    }
+
+    function resumeWithCountdown() {
+      document.getElementById("pauseOverlay").classList.remove("active");
+      const cdOverlay = document.getElementById("countdownOverlay");
+      const cdText = document.getElementById("countdownText");
+      let count = 3;
+      cdText.textContent = count;
+      cdOverlay.classList.add("active");
+      playTone("tick");
+
+      const cdInterval = setInterval(() => {
+        count--;
+        if (count > 0) {
+          cdText.textContent = count;
+          playTone("tick");
+        } else {
+          clearInterval(cdInterval);
+          cdOverlay.classList.remove("active");
+          isPaused = false;
+          startLoops();
+        }
+      }, 1000);
+    }
+
+    function quitToMenu() {
+      isPlaying = false;
+      isPaused = false;
+      clearInterval(gameTimer);
+      clearTimeout(spawnTimer);
+      clearAllHoles();
+      document.getElementById("pauseOverlay").classList.remove("active");
+      switchScreen("startScreen");
+    }
+
+    function endGame() {
+      isPlaying = false;
+      clearInterval(gameTimer);
+      clearTimeout(spawnTimer);
+      clearAllHoles();
+
+      saveScore(playerName, score);
+
+      document.getElementById("finalScoreDisplay").textContent = score + " Mata";
+      document.getElementById("endPlayerLabel").textContent = `Pemain: ${playerName}`;
+
+      const rankTitle = document.getElementById("endRankTitle");
+      const endEmoji = document.getElementById("endEmoji");
+      const endFeedback = document.getElementById("endFeedback");
+
+      if (score >= 180) {
+        endEmoji.textContent = "👑";
+        rankTitle.textContent = "Panglima Integriti!";
+        endFeedback.textContent = "Luar biasa! Anda benteng utama memerangi rasuah di kampus.";
+      } else if (score >= 100) {
+        endEmoji.textContent = "🛡️";
+        rankTitle.textContent = "Wira Anti-Rasuah!";
+        endFeedback.textContent = "Tahniah! Kepekaan anda terhadap salah laku amat membanggakan.";
+      } else {
+        endEmoji.textContent = "🌱";
+        rankTitle.textContent = "Pejuang Muda!";
+        endFeedback.textContent = "Usaha yang baik! Cuba lagi untuk tingkatkan skor integriti anda.";
+      }
+
+      switchScreen("endScreen");
+    }
+
+    function playAgainSamePlayer() {
+      startGame();
+    }
+
+    function nextPlayer() {
+      nameInput.value = "";
+      validateName();
+      switchScreen("startScreen");
+    }
+
+    function getLeaderboard() {
+      try {
+        const raw = localStorage.getItem("amar_whack_rasuah_lb");
+        return raw ? JSON.parse(raw) : memoryLeaderboard;
+      } catch (e) {
+        return memoryLeaderboard;
+      }
+    }
+
+    function saveScore(name, pts) {
+      const list = getLeaderboard();
+      list.push({ name, score: pts });
+      list.sort((a, b) => b.score - a.score);
+      const top10 = list.slice(0, 10);
+      memoryLeaderboard = top10;
+      try {
+        localStorage.setItem("amar_whack_rasuah_lb", JSON.stringify(top10));
+      } catch (e) {}
+    }
+
+    function renderLeaderboard() {
+      const list = getLeaderboard();
+      const container = document.getElementById("leaderboardList");
+      if (list.length === 0) {
+        container.innerHTML = `<div class="modal-item" style="text-align:center; color:var(--subtext);">Belum ada rekod lagi. Jadilah pemain pertama!</div>`;
+        return;
+      }
+      container.innerHTML = list.map((item, i) => {
+        const cls = i === 0 ? "top1" : i === 1 ? "top2" : i === 2 ? "top3" : "";
+        const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
+        return `<div class="lb-row ${cls}"><span>${medal} ${escapeHtml(item.name)}</span><strong>${item.score} mata</strong></div>`;
+      }).join("");
+    }
+
+    function resetLeaderboard() {
+      memoryLeaderboard = [];
+      try {
+        localStorage.removeItem("amar_whack_rasuah_lb");
+      } catch (e) {}
+      renderLeaderboard();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
